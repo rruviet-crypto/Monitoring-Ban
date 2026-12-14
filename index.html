@@ -100,34 +100,34 @@ button:disabled { background-color: #94a3b8; cursor: not-allowed; }
 <textarea id="keterangan" rows="2" placeholder="Catatan tambahan (opsional)"></textarea>
 </div>
 
-<!-- 5 Upload Foto Bukti -->
+<!-- 5 Upload Foto Bukti (Bisa Kamera & Galeri) -->
 <div class="photo-card">
 <label>1. Foto HM / KM Dashboard *</label>
-<input type="file" accept="image/*" capture="environment" onchange="processImage(this, 'prevHm', 'fotoHm')" required>
+<input type="file" accept="image/*" onchange="processImage(this, 'prevHm', 'fotoHm')" required>
 <img id="prevHm" class="preview">
 </div>
 
 <div class="photo-card">
 <label>2. Foto Ban Bekas (Kerusakan) *</label>
-<input type="file" accept="image/*" capture="environment" onchange="processImage(this, 'prevBekas', 'fotoBanBekas')" required>
+<input type="file" accept="image/*" onchange="processImage(this, 'prevBekas', 'fotoBanBekas')" required>
 <img id="prevBekas" class="preview">
 </div>
 
 <div class="photo-card">
 <label>3. Foto Ban Baru (Fisik Utuh) *</label>
-<input type="file" accept="image/*" capture="environment" onchange="processImage(this, 'prevBaru', 'fotoBanBaru')" required>
+<input type="file" accept="image/*" onchange="processImage(this, 'prevBaru', 'fotoBanBaru')" required>
 <img id="prevBaru" class="preview">
 </div>
 
 <div class="photo-card">
 <label>4. Foto Serial Number Ban Baru *</label>
-<input type="file" accept="image/*" capture="environment" onchange="processImage(this, 'prevSerial', 'fotoSerial')" required>
+<input type="file" accept="image/*" onchange="processImage(this, 'prevSerial', 'fotoSerial')" required>
 <img id="prevSerial" class="preview">
 </div>
 
 <div class="photo-card">
 <label>5. Foto Ban Baru Sesudah Terpasang *</label>
-<input type="file" accept="image/*" capture="environment" onchange="processImage(this, 'prevTerpasang', 'fotoTerpasang')" required>
+<input type="file" accept="image/*" onchange="processImage(this, 'prevTerpasang', 'fotoTerpasang')" required>
 <img id="prevTerpasang" class="preview">
 </div>
 
@@ -138,15 +138,15 @@ button:disabled { background-color: #94a3b8; cursor: not-allowed; }
 
 <script>
 // MASUKKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxjSqkQo7bTi6mEF23CtXvwyxS_D5yGgKVVsqWMMBUqh085xf-hVlVqDRex9iahgk_L/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4MlcKDe-3oEZYPGgFeaenBIcOFz4Byn72xGj7md8yQbsTq2PvvbFPTaBTGY2NwMjA/exec";
 
 // Set tanggal hari ini otomatis
 document.getElementById('tanggal').valueAsDate = new Date();
 
 // Daftar saran unit berdasarkan data Excel Anda
 const unitData = {
-"TRUCK": [],
-"HUILI": [],
+"TRUCK": ["B 9938 PYX", "BIN 05", "BIN 02", "B 9036 PYY", "DA 8986 BW", "B 9144 PYZ", "BIN 14", "BIN 10", "B 9549 PYX"],
+"HUILI": ["HUILI 32", "HUILI 22", "HUILI 16"],
 "TLB CASE": [],
 "JONDER & FUSO": [],
 "STRADA": []
@@ -183,7 +183,7 @@ fotoSerial: "",
 fotoTerpasang: ""
 };
 
-// Fungsi Kompresi Gambar Otomatis agar cepat di-upload (Max lebar 800px, kualitas 70%)
+// Fungsi Kompresi Gambar Otomatis agar cepat di-upload
 function processImage(input, previewId, storeKey) {
 const file = input.files[0];
 if (!file) return;
@@ -253,3 +253,5 @@ if (response.status === "success") {
 status.style.color = "#15803d";
 status.innerText = "✅ Berhasil! Data dan 5 foto tersimpan di Google Sheets & Drive.";
 document.getElementById('banForm').reset();
+document.getElementById('tanggal').valueAsDate = new Date();
+document.querySelectorAll('.preview').forEach(img => img.style.display = 'none');
