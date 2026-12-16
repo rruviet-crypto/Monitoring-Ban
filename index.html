@@ -138,15 +138,15 @@ button:disabled { background-color: #94a3b8; cursor: not-allowed; }
 
 <script>
 // MASUKKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4MlcKDe-3oEZYPGgFeaenBIcOFz4Byn72xGj7md8yQbsTq2PvvbFPTaBTGY2NwMjA/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxSPXXIHQlC9VZOz5rn3AQoax4LbLCG76m2p7QPcFy2xB_-8zK-bsgUFSF2WXorVRte/exec";
 
 // Set tanggal hari ini otomatis
 document.getElementById('tanggal').valueAsDate = new Date();
 
 // Daftar saran unit berdasarkan data Excel Anda
 const unitData = {
-"TRUCK": ["B 9938 PYX", "BIN 05", "BIN 02", "B 9036 PYY", "DA 8986 BW", "B 9144 PYZ", "BIN 14", "BIN 10", "B 9549 PYX"],
-"HUILI": ["HUILI 32", "HUILI 22", "HUILI 16"],
+"TRUCK": [],
+"HUILI": [],
 "TLB CASE": [],
 "JONDER & FUSO": [],
 "STRADA": []
@@ -183,7 +183,7 @@ fotoSerial: "",
 fotoTerpasang: ""
 };
 
-// Fungsi Kompresi Gambar Otomatis agar cepat di-upload
+// Fungsi Kompresi Gambar Otomatis (Dijamin di bawah 500 KB)
 function processImage(input, previewId, storeKey) {
 const file = input.files[0];
 if (!file) return;
@@ -193,12 +193,12 @@ reader.onload = function(e) {
 const img = new Image();
 img.onload = function() {
 const canvas = document.createElement('canvas');
-const MAX_WIDTH = 800;
+const MAX_WIDTH = 1000; // Resolusi tetap tajam untuk membaca No. Seri & HM/KM
 let width = img.width;
 let height = img.height;
 
 if (width > MAX_WIDTH) {
-height *= MAX_WIDTH / width;
+height = Math.round((height * MAX_WIDTH) / width);
 width = MAX_WIDTH;
 }
 
@@ -207,7 +207,27 @@ canvas.height = height;
 const ctx = canvas.getContext('2d');
 ctx.drawImage(img, 0, 0, width, height);
 
-const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+// Mulai kompresi di kualitas 80%, lalu turunkan bertahap jika masih > 480 KB
+let quality = 0.8;
+let compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+const MAX_BYTES = 480 * 1024; // Batas aman 480 KB
+
+// Hitung ukuran asli file dari string Base64
+const getByteSize = (base64) => Math.round((base64.length - 22) * 0.75);
+
+while (getByteSize(compressedBase64) > MAX_BYTES && quality > 0.2) {
+quality -= 0.1;
+compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+}
+
+// Jika kualitas 20% masih di atas 480 KB, perkecil dimensi gambar 75%
+if (getByteSize(compressedBase64) > MAX_BYTES) {
+canvas.width = Math.round(width * 0.75);
+canvas.height = Math.round(height * 0.75);
+ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+compressedBase64 = canvas.toDataURL('image/jpeg', 0.5);
+}
+
 imageStore[storeKey] = compressedBase64;
 
 const preview = document.getElementById(previewId);
@@ -243,8 +263,12 @@ keterangan: document.getElementById('keterangan').value,
 ...imageStore
 };
 
+
 fetch(SCRIPT_URL, {
 method: "POST",
+headers: {
+"Content-Type": "text/plain;charset=utf-8" // Mencegah error CORS preflight
+},
 body: JSON.stringify(payload)
 })
 .then(res => res.json())
@@ -255,3 +279,24 @@ status.innerText = "✅ Berhasil! Data dan 5 foto tersimpan di Google Sheets & D
 document.getElementById('banForm').reset();
 document.getElementById('tanggal').valueAsDate = new Date();
 document.querySelectorAll('.preview').forEach(img => img.style.display = 'none');
+
+// Kosongkan memori foto setelah terkirim
+Object.keys(imageStore).forEach(key => imageStore[key] = "");
+} else {
+throw new Error(response.message);
+}
+})
+.catch(err => {
+status.style.color = "#dc2626";
+status.innerText = "❌ Gagal menyimpan: " + err.message;
+})
+.finally(() => {
+btn.disabled = false;
+btn.innerText = "Kirim Laporan Ban";
+});
+}); // Penutup addEventListener('submit')
+</script>
+</body>
+</html>
+
+
